@@ -5,13 +5,15 @@
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
   };
 
-  outputs = { self, nixpkgs }: {
-
-    packages.x86_64-linux.roland = nixpkgs.legacyPackages.x86_64-linux.pkgs.rustPlatform.buildRustPackage {
+  outputs = { self, nixpkgs }: let
+    system = "x86_64-linux";
+    pkgs = import nixpkgs { inherit system; };
+  in {
+    packages.${system}.roland = pkgs.rustPlatform.buildRustPackage {
       pname = "roland";
       version = "9999";
 
-      src = nixpkgs.legacyPackages.x86_64-linux.pkgs.fetchFromGitHub {
+      src = pkgs.fetchFromGitHub {
         owner = "oknozor";
         repo = "roland";
         tag = "78351b998528bd335947fb59ea3e10c331c33331";
@@ -28,7 +30,8 @@
       };
     };
 
-    packages.x86_64-linux.default = self.packages.x86_64-linux.roland;
+    packages.${system}.default = self.packages.${system}.roland;
+    formatter.${system} = pkgs.nixpkgs-fmt;
 
   };
 }
